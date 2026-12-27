@@ -1,0 +1,143 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CineFlow · 影像创作工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1180px,93%);background:#131513;color:#ede9df;font:15px/1.65 system-ui}header,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{padding:20px 0;justify-content:space-between}b,i,h1,h2{font-family:Georgia,'Songti SC',serif;font-weight:400}b{font-size:29px;letter-spacing:-1px}b:before{content:'◒';color:#ffa579;margin-right:10px}small,label,footer{color:#bbbcb3;font-size:13px}em{font:12px monospace;letter-spacing:2px;color:#ffae87}button,input,textarea,select{font:inherit;color:inherit;border:1px solid #424641;border-radius:6px;padding:9px 13px;background:#1b1e1b;max-width:100%}button,summary{cursor:pointer}button:hover,button.on{border-color:#ffa579;color:#ffb28d}button.main{background:#ffad86;color:#221813;border-color:transparent;font-weight:600}textarea,input,select{display:block;width:100%;margin:5px 0 13px;color:#eeeae1;font-size:15px}textarea{resize:vertical}textarea:focus,input:focus,select:focus{outline:1px solid #ffa579}
+.cover{background:linear-gradient(90deg,#101612ed,transparent 82%),linear-gradient(#465f62,#ffb48b 77%,#202e30 77%);height:230px;position:relative;overflow:hidden;padding:32px;border-radius:9px;isolation:isolate}.cover:before{content:'';position:absolute;width:165px;height:165px;right:14%;top:29px;background:#ffe2b0;border-radius:100%;box-shadow:0 0 80px #ffc39080;z-index:-3}.cover:after,.hill{content:'';position:absolute;inset:0;background:#1a2423;clip-path:polygon(0 67%,22% 85%,38% 73%,55% 89%,70% 97%,85% 72%,100% 47%,100% 100%,0 100%);z-index:-1}.hill{background:#435151;transform:scaleX(-1) translateY(-12%);height:120%;z-index:-2}svg{position:absolute;inset:0;opacity:.21;pointer-events:none}h1{font-size:clamp(32px,5vw,56px);margin:15px 0 0;letter-spacing:3px}.cover i{font-size:20px;color:#efdac8}section{display:grid;grid-template-columns:40% 1fr;gap:4%;margin:30px 0}article{min-width:0}h2{font-size:24px;margin:0 0 16px}h2 em{margin-right:10px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}details,footer{border-top:1px solid #383d38;margin-top:20px;padding-top:15px}summary{color:#f1c4ac;margin-bottom:12px}#strip{display:flex;overflow:auto;gap:8px;padding:2px 0 14px}#strip button{min-width:88px;line-height:1.4;font:16px monospace;padding:13px}#strip .on{background:#392923}#result{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;background:#222722;color:#f5e7cc;border-left:2px solid #f1ab86;margin:10px 0 15px}#msg{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff0ce;color:#151612;padding:12px 20px;border-radius:7px;z-index:2}#msg:empty{display:none}#total{margin-left:auto;color:#ffc29e}button{font-size:14px}.muted{color:#bcbeb4;font-size:13px}#tools{gap:6px;margin-bottom:14px}#tools button{padding:6px 10px}@media(max-width:760px){section{display:block}article+article{margin-top:30px}.cover{padding:20px;height:185px}.cover:before{right:4%;width:110px;height:110px}.cover i{font-size:16px}}
+</style>
+<header><b>CineFlow</b><nav><button onclick="document.getElementById('about').showModal()">关于项目</button> <button onclick="document.getElementById('log').showModal()">更新日志</button></nav><div class="row"><small id="saved">V0.3</small><button id="prefs" class="main">创作设置</button><button id="backup">保存工程</button><button id="open">打开工程</button><input type="file" id="file" accept=".json" hidden style="display:none"></div></header>
+<style>
+body{background:#f4f7fe;color:#111d39;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;width:min(1260px,94%);--blue:#245bef}header{padding:19px 1%;background:white;margin:0 -3.2% 16px;padding-inline:4%}b{font:800 25px Arial;letter-spacing:-1px}b:before{content:"";display:inline-block;width:25px;height:25px;background:conic-gradient(from 60deg,#183bb3 33%,#367dff 33% 66%,#81b8ff 66%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);vertical-align:-4px}small,label,footer,.muted{color:#586986}button,input,textarea,select{font:inherit;font-size:14px;border-radius:11px;background:white;color:#19284a;border-color:#dce4f4}textarea,input,select{background:#f7f9ff;padding:11px}button{transition:.2s}button:hover,button.on,#strip .on{color:#245bef;background:#ebf2ff;border-color:#709bff;transform:translateY(-1px)}button.main{background:linear-gradient(130deg,#4287ff,#204ce6);color:white;box-shadow:0 5px 13px #2861ed26;padding-inline:22px}textarea:focus,input:focus,select:focus{outline:2px solid #6696ff}em,#total,summary{color:#285cea}h2{font:bold 21px system-ui}section{grid-template-columns:39% 1fr;gap:18px;margin:18px 0;align-items:start}article,.panel{padding:24px;background:white;border-radius:20px;box-shadow:0 8px 32px #375caa09;border:1px solid #e6edfb}#result,.out{background:#eff5ff;color:#172f59;border-radius:12px;border:1px solid #d9e6ff;line-height:1.9;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}details,footer{border-color:#dbe4f6}#msg{background:#152952;color:white}
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;display:grid;grid-template-columns:39% 30% 31%;align-items:center;padding:38px 4%;background:radial-gradient(ellipse at 88% 95%,#ceddff,transparent 58%),linear-gradient(116deg,#e9f0ff,#fbfcff 50%,#e4efff)}h1{font:800 clamp(32px,3.6vw,50px)/1.17 system-ui;letter-spacing:-2px;margin:14px 0 26px;color:#101a31}.hero em{font:600 11px monospace;letter-spacing:3px}.stack{display:grid;gap:10px}.stack button{text-align:left;display:flex;gap:14px;align-items:center;background:#ffffffd9;border:1px solid white;box-shadow:0 8px 17px #355cb514;padding:13px;font-weight:600}.stack small{display:block;font:12px Arial;margin-top:3px}.stack button:after{content:'›';margin-left:auto;font-size:21px}.stack span{background:linear-gradient(135deg,#648fff,#244ef0);color:white;border-radius:10px;font-size:20px;width:39px;text-align:center;line-height:39px}.stack button:nth-child(2) span{background:linear-gradient(130deg,#43ddd1,#01a5af)}.stack button:last-child span{background:linear-gradient(130deg,#aba0ff,#7357ef)}
+.art{position:relative;display:grid;place-items:center;height:230px;perspective:740px;pointer-events:none}.art:before,.art:after{content:'';position:absolute;width:88%;height:65%;border-radius:35px;transform:skewY(16deg) rotate(-6deg);background:linear-gradient(115deg,#99cfff,#326bf7);box-shadow:inset 0 4px 10px #fff9,0 15px 35px #3463da42;z-index:-2}.art:after{transform:rotate(-24deg) translate(5%,13%);background:linear-gradient(125deg,#fff9,#759cff,#8b68f9);z-index:-1}.plate{width:155px;height:212px;border:5px solid #fff;border-radius:24px;background:linear-gradient(125deg,white,#ddeaff);box-shadow:7px 6px #d5e1fb,16px 25px 27px #173c9252,inset 0 0 18px white;transform:rotateY(-18deg) rotateZ(13deg);padding:16px;color:#142250;font:italic 800 25px/1 Arial}.plate strong{display:block;background:#285cf5;color:white;border-radius:50%;width:47px;line-height:47px;text-align:center;margin:18px auto;box-shadow:0 7px 10px #254cdc50}.plate small{display:block;font:11px monospace;margin-bottom:15px}.panel{margin-top:18px}.panel[hidden]{display:none}.quickgrid{display:grid;grid-template-columns:1fr 1fr;gap:25px}.out{min-height:130px;margin:6px 0 14px}#quick .row{gap:7px}.flowtitle{margin:28px 0 0;font-weight:650}.flowtitle span{color:#5471ad;font-size:13px;margin-left:12px}#strip button{font-size:14px}
+@media(max-width:850px){.hero{grid-template-columns:55% 45%;padding:24px}.art{grid-row:1;grid-column:2;transform:scale(.8)}.stack{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}.stack small,.stack button:after{display:none}.stack button{gap:6px;padding:8px}.quickgrid,section{display:block}article+article{margin-top:15px}.quickgrid>div+div{margin-top:18px}}
+@media(max-width:580px){.hero{padding:14px}.art{transform:scale(.67);height:200px}.stack span,#saved{display:none}.stack button{justify-content:center;font-size:12px}.hero em{letter-spacing:1px;font-size:9px}h1{font-size:28px}.panel,article{padding:16px}header .row{gap:5px}header button{font-size:12px;padding:8px}b{font-size:21px}}
+</style>
+<style>dialog{width:min(580px,95%);border:none;border-radius:22px;padding:26px;color:#19284a}dialog::backdrop{background:#152a5266;backdrop-filter:blur(5px)}</style>
+<dialog id="settings"><div class="row"><h2>创作设置</h2><button style="margin-left:auto" onclick="$('settings').close()">关闭 ×</button></div>
+<p class="muted">编辑后自动暂存。重新生成时应用于提示词助手，不改已有分镜。</p>
+<div class="fields"><label>运镜偏好<select id="motion"><option>跟随场景</option><option>固定机位</option><option>缓慢推进</option><option>横向跟拍</option></select></label><label>描述密度<select id="density"><option>完整</option><option>精简</option></select></label></div>
+<label>个人风格 · 直接附加到提示词<input id="taste" placeholder="留白构图，低饱和，克制的肢体表演"></label>
+<label>导演指令 · 用于复制给外部 AI<textarea rows="3" id="rules">尊重原剧情，避免添加无关人物。用动作与空间关系表达情绪，运镜要有叙事动机。</textarea></label>
+<h2>个人审美库</h2><label>参考案例 · 仅随复制给 AI 的指令发送<select id="examples"></select></label><textarea readonly id="preview" rows="3"></textarea>
+<div class="row"><button id="removeRef">删除所选</button><button id="saveRef">备份偏好及案例</button><button class="main" id="applyPref">回到助手</button></div><p class="muted" id="prefStatus"></p></dialog>
+<style>body{font-size:16px}label,summary{font-size:14px}nav button{border:none;color:#355487}dialog h3{color:#245bef;font-size:16px}dialog p{line-height:1.8}select{appearance:none;background:linear-gradient(45deg,transparent 50%,#586986 50%) calc(100% - 18px) center/5px 5px no-repeat,linear-gradient(135deg,#586986 50%,transparent 50%) calc(100% - 13px) center/5px 5px no-repeat,#f7f9ff;padding-right:30px} @media(max-width:700px){header{justify-content:center}header .row{justify-content:center}}</style>
+<dialog id="about"><form method="dialog"><button style="float:right">关闭</button><em>ABOUT CINEFLOW</em><h2>把导演意图写进每一镜</h2><p>在做 AI 短片时，我常常能想象出一个画面，却要反复改写镜头、光线和人物动作。于是我做了 CineFlow，让这些选择能逐项调整，也能在下一次创作中复用。</p><h3>试一个镜头</h3><p>点击「雨夜」，再试「换个镜头」。对比近景里的等待和全景里的孤独。修改喜欢的那一版，收藏为自己的参考案例。</p><h3>试一段故事</h3><p>在导演工作流里打开《潮汐来信》的第二镜，调整运镜并检查总时长，然后导出分镜表。</p><p class="muted">当前版本使用本地规则和模板。AI 精修需自行将指令复制到外部模型。工程和偏好保存在当前浏览器，请及时备份。</p><button class="main" onclick="$('samples').querySelector('button').click();setTimeout(()=>jump('idea'),50)">体验雨夜示例</button></form></dialog>
+<dialog id="log"><form method="dialog"><button style="float:right">关闭</button><em>RELEASE NOTES</em><h2>更新日志</h2><h3>V0.3 · 创作偏好</h3><p>新增运镜偏好、个人风格和审美库，可将选中的案例带入 AI 精修指令。</p><h3>V0.2 · 提示词助手</h3><p>支持文生视频、图生视频和静帧提示词。按句拆镜，可单独修改各镜文案。</p><h3>V0.1 · 分镜工作台</h3><p>编辑镜头、检查时长、保存工程并导出 CSV。</p><small>后续计划　接入模型与 Dify，验证生成质量和创作耗时。</small></form></dialog>
+<div class="hero"><div><em>CINEFLOW / STUDIO</em><h1>从一句灵感<br>到每一个镜头</h1><button class="main" onclick="jump('idea')">开始创作</button></div>
+<div class="stack"><button onclick="jump('idea')"><span>✦</span><div>提示词助手<small>Prompt studio</small></div></button><button onclick="jump('story')"><span>▤</span><div>导演工作流<small>Director workflow</small></div></button><button onclick="jump('action')"><span>▦</span><div>分镜编辑台<small>Storyboard</small></div></button></div>
+<div class="art"><div class="plate"><small>✦　 CF / 01</small>Frame<br>your<br>vision.<strong>↗</strong></div></div></div>
+<div class="panel" id="quick"><h2><em>✦</em>提示词助手　<small>离线生成 · 不上传创意</small></h2>
+<div class="quickgrid"><div><label>描述你想拍的画面<textarea id="idea" rows="3" placeholder="例如：雨夜，一位穿风衣的女孩在便利店外等人"></textarea></label>
+<div class="row" id="samples"><small>试试</small></div><br>
+<div class="fields"><label>影像风格<select id="look"><option>写实电影</option><option>复古胶片</option><option>东方水墨</option><option>未来霓虹</option><option>清透日系</option><option>保留原意</option></select></label><label>生成方式<select id="mode"><option>文生视频</option><option>图生视频</option><option>静帧画面</option></select></label></div>
+<button id="gen" class="main">✦　辅助生成 Prompt</button> <button id="variant">换个镜头</button></div>
+<div><em>PROMPT</em>　<small>可直接修改 · 与分镜独立</small><textarea id="output" rows="6" class="out" placeholder="写下一句话，自动补充景别、光线、运镜与构图"></textarea><div class="row"><button id="take" class="main">复制提示词</button><button id="fav">收藏成案例</button><button id="refine">复制 AI 精修指令</button><button id="send">加入分镜 ＋</button></div><p class="muted" id="advice">按 ⌘ / Ctrl + Enter 生成。加入分镜时保留当前文案。</p></div></div></div>
+<div class="flowtitle">导演工作流 <span>剧情 拆镜 调整参数 导出</span></div>
+<section><article><h2><em>01</em>创作手记</h2>
+<label>片名<input id="name"></label>
+<label>剧情 · 按句号或换行拆镜<textarea id="story" rows="5" placeholder="写下主体、所处环境和发生的动作"></textarea></label>
+<label>角色设定 · 全片共用<input id="role" placeholder="外貌、服装、标志物"></label>
+<label>视觉基调 · 全片共用<input id="style"></label>
+<div class="fields"><label>画幅<select id="ratio"><option>16:9</option><option>9:16</option><option>2.39:1</option><option>4:3</option></select></label><label>目标总时长（秒）<input type="number" min="1" max="3600" id="time"></label></div>
+<div class="row"><button class="main" id="split">按句拆镜</button><button id="fresh">新建空白工程</button></div>
+<p class="muted">按句拆分会重新分配时长。角色与视觉设置实时生效，修改剧情后需重新生成。离线版使用规则模板。</p>
+<details><summary>AI 导演 · 复制指令与导入分镜</summary><p class="muted">写一句故事也可以。把指令发给你常用的 AI，检查返回的 JSON 后粘贴到这里。只分享你愿意交给该服务的创意。</p><button id="ask">复制导演指令</button><textarea id="json" rows="4" placeholder="粘贴 AI 返回的 JSON 数组"></textarea><button id="load">导入分镜</button></details>
+</article><article><div class="row"><h2><em>02</em>镜头序列</h2><small id="total"></small></div><div id="strip"></div>
+<div class="row" id="tools"><button id="add">＋ 新镜头</button><button id="prev">前移</button><button id="next">后移</button><button id="del">删除</button></div>
+<label>当前镜头 · 画面与动作<textarea id="action" rows="3"></textarea></label>
+<div class="fields" id="params"></div>
+<div class="row"><em>CINEPROMPT</em><small>参数预览</small></div><div id="result"></div><label>自定义本镜 Prompt · 填写后优先用于复制与导出，清空恢复参数生成<textarea id="manual" rows="3"></textarea></label>
+<div class="row"><button class="main" id="copy">复制本镜</button><button id="all">复制全部</button><button id="export">导出分镜表 CSV</button></div>
+<p id="check" class="muted"></p></article></section>
+<footer>CineFlow / V0.3 <small>创作内容不上传 · 仅在当前浏览器尝试自动保存最近一份工程，重要作品请下载备份</small></footer><div role="status" id="msg"></div>
+<script>
+const $=id=>document.getElementById(id),key='cineflow.local.02',common=['name','story','role','style','ratio','time'],fields=['action','size','move','lens','light','seconds']
+let p={name:'潮汐来信',story:'暮色海岸，一名女子沿着潮线走向废弃灯塔。\n她停下脚步，从风衣口袋里取出一封湿透的信。\n她抬头望向灯塔，熄灭多年的灯忽然亮起。',role:'齐肩黑发的年轻女子，穿深灰风衣',style:'低饱和青灰与琥珀色，细腻胶片颗粒，安静克制',ratio:'2.39:1',time:15},i=0,timer
+function say(s){$('msg').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',3000)}
+function frame(action,n,seconds){return {action,size:['远景','特写','近景'][n%3],move:['缓慢跟拍','固定机位','缓慢推进'][n%3],lens:['35mm','85mm','50mm'][n%3],light:'自然侧光',seconds}}
+function split(){let a=p.story.split(/[。！？\n]+/).map(x=>x.trim()).filter(Boolean),t=+p.time
+if(!a.length||a.length>100||!Number.isInteger(t)||t<a.length||t>3600)throw Error('请输入 1–100 行剧情，总秒数为整数且不少于镜头数，最多 3600 秒')
+return a.map((x,n)=>direct(x,n,Math.floor(t/a.length)+(n<t%a.length?1:0)))}
+p.shots=split()
+function valid(a){if(!Array.isArray(a)||!a.length||a.length>100||!a.every(s=>s&&fields.every(k=>k==='seconds'?Number.isInteger(s[k])&&s[k]>0&&s[k]<=3600:typeof s[k]==='string')))throw Error('请检查镜头字段及整数秒数')}
+function restore(q){valid(q.shots);if(!common.every(k=>k==='time'?Number.isInteger(q[k])&&q[k]>0&&q[k]<=3600:typeof q[k]==='string')||!['16:9','9:16','2.39:1','4:3'].includes(q.ratio))throw Error('工程格式错误');p=q;i=0}
+try{let raw=localStorage.getItem(key);if(raw)restore(JSON.parse(raw))}catch{say('无法恢复缓存，已载入示例')}
+for(let [k,title,opts] of [['size','景别','远景 全景 中景 近景 特写'],['move','运镜','固定机位 缓慢推进 缓慢拉远 缓慢跟拍 横移 环绕'],['lens','焦段','24mm 35mm 50mm 85mm'],['light','光线','自然侧光 逆光 柔光 霓虹光 轮廓光'],['seconds','镜头时长（秒）','']]){
+let l=document.createElement('label');l.textContent=title;let e=document.createElement('input');e.id=k;l.append(e)
+if(opts){let d=document.createElement('datalist');d.id=k+'list';e.setAttribute('list',d.id);opts.split(' ').forEach(x=>d.append(new Option(x,x)));l.append(d)}else{e.type='number';e.min=1;e.max=3600}$('params').append(l)}
+const fmt=n=>String(n+1).padStart(2,'0')
+function promptFor(s){if(s.custom)return s.custom;return [p.ratio,s.seconds+'秒',s.action,p.role&&'人物出镜时保持设定：'+p.role,s.size,s.lens,s.move,s.light,p.style,'保持主体外观与空间关系连贯，动作自然过渡'].filter(Boolean).join('；')}
+function strip(){let bar=$('strip');bar.replaceChildren();p.shots.forEach((s,n)=>{let b=document.createElement('button');b.textContent=fmt(n)+' · '+s.seconds+'s';b.className=n===i?'on':'';b.onclick=()=>{i=n;render()};bar.append(b)});let b=bar.children[i];if(b.offsetLeft-bar.firstElementChild.offsetLeft<bar.scrollLeft||b.offsetLeft-bar.firstElementChild.offsetLeft+b.offsetWidth>bar.scrollLeft+bar.clientWidth)bar.scrollLeft=b.offsetLeft-bar.firstElementChild.offsetLeft}
+function update(){let s=p.shots[i],t=p.shots.reduce((a,b)=>a+b.seconds,0);$('total').textContent=p.shots.length+' 镜 / '+t+' 秒';$('result').textContent=promptFor({...s,custom:''});$('check').textContent=[t!==p.time?'实际时长与目标相差 '+Math.abs(t-p.time)+' 秒':'',p.shots.some(x=>!x.action.trim())?'有镜头缺少画面描述':'',!p.role?'可补充角色设定':''].filter(Boolean).join(' · ')||'时长与目标一致，所有镜头均已填写画面。'
+try{localStorage.setItem(key,JSON.stringify(p));$('saved').textContent='已暂存于本机'}catch{$('saved').textContent='缓存不可用，请保存工程'}}
+function render(){$("manual").value=p.shots[i].custom||"";common.forEach(k=>$(k).value=p[k]);fields.forEach(k=>$(k).value=p.shots[i][k]);strip();update()}
+for(let k of [...common,...fields]){let e=$(k);e.oninput=()=>{if(e.type==='number'&&(!e.value||!e.validity.valid))return;(common.includes(k)?p:p.shots[i])[k]=e.type==='number'?+e.value:e.value;if(k==='seconds')strip();update()};if(e.type==='number')e.onblur=()=>{if(!e.value||!e.validity.valid){say('请输入 1–3600 的整数');render()}}}
+function replace(a){valid(a);if(confirm('替换当前镜头序列？如需保留，请先保存工程。')){p.shots=a;i=0;render()}}
+$('split').onclick=()=>{try{replace(split())}catch(e){say(e.message)}}
+$('fresh').onclick=()=>{if(confirm('清空当前工程？请先保存需要保留的内容。')){p={name:'',role:'',story:'',style:'',ratio:'16:9',time:5,shots:[frame('',0,5)]};i=0;$('json').value='';render()}}
+$('add').onclick=()=>{if(p.shots.length>=100)return say('最多100镜');p.shots.splice(++i,0,frame('',i,5));render();$('action').focus()}
+$('del').onclick=()=>{if(p.shots.length===1)return say('至少保留一镜');if(confirm('删除当前镜头？')){p.shots.splice(i,1);i=Math.max(0,i-1);render()}}
+function move(d){let j=i+d,a=p.shots;if(a[j]){[a[i],a[j]]=[a[j],a[i]];i=j;render()}}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1)
+async function copy(s){try{await navigator.clipboard.writeText(s);say('已复制')}catch{let a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();if(document.execCommand('copy')){a.remove();say('已复制')}else say('请在页面底部手动复制')}}
+$('copy').onclick=()=>copy(promptFor(p.shots[i]));$('all').onclick=()=>copy(p.shots.map((s,n)=>fmt(n)+' '+promptFor(s)).join('\n\n'))
+$('ask').onclick=()=>copy(directions()+'你是影视导演。将以下创意拆成连续可拍的镜头。每镜只写一个主要动作，用可见细节表达情绪，避免无动机运镜。保持人物、场景与视线连贯。总时长严格为 '+p.time+' 秒，每镜正整数秒。只返回合法 JSON 数组，最多100镜，每项沿用这些字段（示例值请替换）：'+JSON.stringify(frame('画面动作',0,5))+'。所有描述用中文。创意资料：'+JSON.stringify(Object.fromEntries(common.map(k=>[k,p[k]]))))
+$('load').onclick=()=>{try{replace(JSON.parse($('json').value.trim().replace(/^`{3}(json)?|`{3}$/gi,'')))}catch{say('需为 JSON 数组，含 action、size、move、lens、light、seconds 字段')}}
+function download(filename,s){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/plain;charset=utf-8'}));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('backup').onclick=()=>download((p.name||'CineFlow')+'.json',JSON.stringify(p))
+$('open').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let q=JSON.parse(await f.text());if(confirm('打开工程将替换当前内容，继续？')){restore(q);render()}}catch{say('无法读取该工程')}e.target.value=''}
+$('export').onclick=()=>{let rows=[['镜号','画面','景别','运镜','焦段','光线','秒数','提示词'],...p.shots.map((s,n)=>[n+1,...fields.map(k=>s[k]),promptFor(s)])];download((p.name||'CineFlow')+'.csv','\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x).replace(/^([\s]*[=+@-])/,"'$1").replace(/"/g,'""')+'"').join(',')).join('\r\n'))}
+render()
+function jump(id){$(id).focus({preventScroll:true});$(id).scrollIntoView({block:'center',behavior:'smooth'})}
+function direct(x,n,t){
+let s=frame(x,n,t)
+if(/跑|奔|追|骑|驶|穿过|走/.test(x))Object.assign(s,{size:'中景',move:'侧后方平稳跟拍',lens:'35mm'})
+else if(/手指|眼睛|泪|信封|打开|握|拾起/.test(x))Object.assign(s,{size:'特写',move:'固定机位',lens:'85mm'})
+else if(/山|城市|海岸|草原|森林|天空/.test(x))Object.assign(s,{size:'大远景',move:'缓慢横移',lens:'24mm'})
+else if(/望|回头|看|孤独|等待|微笑/.test(x))Object.assign(s,{size:'近景',move:'缓慢推进',lens:'50mm'})
+s.light=/夜|月光/.test(x)?'低照度环境光，局部亮部勾勒轮廓':/黄昏|日落|夕阳/.test(x)?'金色低角度逆光，拉长地面投影':/雨|雾|雪/.test(x)?'阴天漫射光，远处对比度渐弱':'自然侧光，暗部保留细节'
+return s}
+const styles=['自然肤色与真实材质，柔和高光，细微胶片颗粒','褪色暖棕，黑位略抬，边缘轻微漏光','宣纸肌理，墨色浓淡分层，大片留白','青紫冷光与少量洋红色反射，金属质感','低对比柔光，淡青阴影，轻盈通透','']
+let v=0,last='',draft
+function make(change=false){
+let x=$('idea').value.trim(),m=$('mode').selectedIndex,l=$('look').selectedIndex
+if(!x)return say('先写下一个画面')
+let k=JSON.stringify([x,m,l]);v=change&&k===last?(v+1)%3:0;last=k
+let a=direct(x,0,5)
+if(v===1)Object.assign(a,{size:'全景',lens:'28mm',move:'缓慢拉远'})
+if(v===2)Object.assign(a,{size:'近景',lens:'70mm',move:'固定机位'})
+let comp=['主体置于三分线，视线或运动方向留白','前景与远景分层，突出主体与环境的距离','中心构图，浅景深，焦点锁定主体'][v]
+let air=/雨/.test(x)?'雨丝掠过亮处，积水倒影随涟漪破碎':/雪/.test(x)?'前景雪花虚化，远处轮廓柔和':/海|浪/.test(x)?'浪尖反光，水线呈细碎弧形':/风|树林/.test(x)?'前景轻微摇曳，背景保持稳定':''
+if($('motion').selectedIndex)a.move=$('motion').value
+let full=!$('density').selectedIndex
+let camera=[a.size,a.lens,full&&comp,m!==2&&a.move].filter(Boolean).join('，')
+let out=[m===1?'以参考图为首帧，保持原主体造型、光色与背景布局':'',x.replace(/[。；]+$/,''),m===1?a.move+'，控制运动幅度，保持原有透视':camera,m!==1&&a.light,full&&air,m!==1&&styles[l],$('taste').value.trim(),m!==2?'5秒连续镜头，动作平滑衔接，结尾短暂停稳，避免主体变形与画面闪烁':'单幅静帧，主体边缘清晰，避免重复轮廓'].filter(Boolean).join('。')+'。'
+$('output').value=out;draft=a
+$('advice').textContent=(m===1?'参考图模式保留原图风格。':a.size+' · '+a.lens+' · '+a.light+'。')+(x.length<10?'建议补充时间、地点或主体动作。':'')+(/然后|接着|随后/.test(x)?'多个动作建议用导演工作流分镜。':'')
+}
+$('manual').oninput=()=>{p.shots[i].custom=$('manual').value.trim();update()}
+$('gen').onclick=()=>make();$('variant').onclick=()=>make(true)
+$('idea').onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter')make()}
+$('mode').onchange=$('look').onchange=()=>{$('look').disabled=$('mode').selectedIndex===1;if($('idea').value.trim())make()}
+for(let [label,x] of [['雨夜','深夜雨中，穿白色风衣的女孩在便利店前等待末班车'],['海岸','黄昏海岸，一艘白色帆船穿过远处的薄雾'],['追逐','少年骑车追逐穿过林间的最后一道阳光']]){let b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('idea').value=x;make()};$('samples').append(b)}
+$('take').onclick=()=>$('output').value.trim()?copy($('output').value):say('请先生成提示词')
+$('send').onclick=()=>{if(!draft||!$('output').value.trim()||JSON.parse(last)[0]!==$('idea').value.trim())return say('请先为当前创意生成提示词');if(p.shots.length>=100)return say('最多100镜')
+let shot={...draft,custom:$('output').value.trim()}
+if(p.shots.length===1&&!p.shots[0].action&&!p.shots[0].custom)p.shots=[shot];else p.shots.push(shot)
+i=p.shots.length-1;render();jump('manual');say('已加入当前工程，保留自定义文案')}
+const configKeys=['motion','density','taste','rules'],prefKey='cf.pref.03'
+let refs=[]
+try{let data=JSON.parse(localStorage.getItem(prefKey));if(data){refs=data.refs;configKeys.forEach(k=>$(k).value=data[k])}}catch{}
+function config(){return {...Object.fromEntries(configKeys.map(k=>[k,$(k).value])),refs}}
+function persist(){try{localStorage.setItem(prefKey,JSON.stringify(config()));$('prefStatus').textContent='已暂存到本机浏览器。案例不包含在工程文件中。'}catch{$('prefStatus').textContent='无法暂存，请备份。'}}
+function refresh(){let sel=$('examples');sel.replaceChildren(new Option('不引用案例',''));refs.forEach((x,n)=>sel.append(new Option((n+1)+' · '+x.slice(0,32),String(n))));sel.value='';$('preview').value=''}
+refresh()
+$('examples').onchange=()=>{$('preview').value=refs[$('examples').value]||''}
+$('prefs').onclick=()=>$('settings').showModal()
+$('applyPref').onclick=()=>{$('settings').close();jump('idea')}
+configKeys.forEach(k=>$(k).oninput=persist)
+$('fav').onclick=()=>{let x=$('output').value.trim();if(!x)return say('先填写或生成提示词');if(refs.includes(x))return say('这条已经收藏');refs.unshift(x);refresh();persist();say('已加入审美库，在创作设置中选择引用')}
+$('removeRef').onclick=()=>{let n=$('examples').value;if(n!==''&&confirm('删除这个案例？')){refs.splice(+n,1);refresh();persist()}}
+$('saveRef').onclick=()=>download('CineFlow-preferences.json',JSON.stringify(config(),null,2))
+function directions(){return $('rules').value+'。运镜偏好：'+$('motion').value+'。描述密度：'+$('density').value+'。风格：'+$('taste').value+($('preview').value?'。参考如下案例的表达方式，不照搬剧情：'+$('preview').value:'')+'。\n'}
+$('refine').onclick=()=>{if(!$('idea').value.trim())return say('请填写创作意图');copy(directions()+'请只输出一段可直接使用的中文'+$('mode').value+'提示词。用户原意优先，解决草稿中冲突的光线、动作和机位。原意：'+$('idea').value+'。草稿：'+$('output').value)}
+</script></html>
